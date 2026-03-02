@@ -128,11 +128,26 @@ Mapa visual de iniciativas/proyectos por fase del ciclo EcoCycle.
 | Ecocycle - Crecimiento | `crecimiento` | Activas y produciendo resultados |
 | EcoCycle - Compost | `compost` | Cerrando, extrayendo aprendizajes |
 
+**Etiquetas estratégicas** (distintas a las del Backlog):
+
+| Etiqueta | Tipo |
+|---|---|
+| Eficiencia operativa | Mejora interna |
+| Run. - Modelo de negocio | Negocio en ejecución |
+| Change - Modelo de negocio | Negocio en transformación |
+| Adentro - Colaboración | Colaboración interna |
+| Afuera - Colaboración | Colaboración externa |
+
 **Reglas:**
 - Cada tarjeta = 1 iniciativa/proyecto (NO tareas individuales)
 - Las tarjetas acumulan historial de progreso en su descripción
 - Las tareas concretas viven en el Backlog de acciones, vinculadas por etiqueta
 - Relación: Ecocycle 360 (qué estoy cultivando) ↔ Backlog (qué acciones riego hoy)
+
+**Revisión quincenal:**
+- Leer tareas completadas del Backlog para cada iniciativa
+- Actualizar en Ecocycle 360: logros, obstáculos, aprendizajes, próximos pasos
+- Evaluar si la iniciativa cambia de fase (semilla→brote→crecimiento→compost)
 
 ### Autonomía en Trello
 - **Crear tarjeta**: crear en DB local + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
