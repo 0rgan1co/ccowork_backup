@@ -51,7 +51,12 @@ Sistema local de gestión de iniciativas y tareas usando EcoCycle (Liberating St
 
 ## Trello Integration
 
-Tablero principal: **CCowork** (`69a47ca7a3b8b3ddffe0aaff`) — https://trello.com/b/lrZveGp5/ccowork
+### Tableros
+
+| Tablero | ID | URL | Propósito |
+|---|---|---|---|
+| CCowork - Backlog de acciones | `69a47ca7a3b8b3ddffe0aaff` | https://trello.com/b/lrZveGp5/ccowork | Tareas y acciones concretas |
+| Ecocycle 360 | `69a58657465b024d36726345` | https://trello.com/b/Ngmdz3nq/ecocycle-360 | Mapa de iniciativas por fase EcoCycle |
 
 El MCP server `trello` está configurado globalmente con las herramientas: `trello_list_boards`, `trello_get_board`, `trello_create_task`, `trello_update_task`, `trello_analyze_board`, `trello_split_task`, `trello_clarify_task`, `trello_get_tasks`.
 
@@ -109,6 +114,19 @@ Identifican la iniciativa visualmente. Se gestionan manualmente en Trello.
 - Al inicio de sesión, verificar que ambos tableros estén sincronizados
 - Jota puede mover/editar tarjetas libremente en Trello; Claudia lee etiquetas para sincronizar
 - Si hay discrepancias de lista/estado, la DB local manda
+
+### Ecocycle 360 — Estructura
+
+Mapa visual de iniciativas por fase del ciclo EcoCycle.
+
+| Lista Trello | Fase DB | Significado |
+|---|---|---|
+| Ecocycle - Semilla | `semilla` | Ideas nuevas, explorando viabilidad |
+| Ecocycle - Brote | `brote` | En desarrollo temprano, ganando tracción |
+| Ecocycle - Crecimiento | `crecimiento` | Activas y produciendo resultados |
+| EcoCycle - Compost | `compost` | Cerrando, extrayendo aprendizajes |
+
+Cada tarjeta = 1 iniciativa. Las iniciativas agrupan tareas del Backlog.
 
 ### Autonomía en Trello
 - **Crear tarjeta**: crear en DB local + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
