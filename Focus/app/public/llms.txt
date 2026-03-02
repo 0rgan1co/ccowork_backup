@@ -1,0 +1,27 @@
+# Focus
+
+> Focus es una consultora AI-first que ayuda a fundadores B2B en Latinoamérica a transformar su mensaje comercial en 4 semanas mediante un Sprint de Claridad Comercial.
+
+## About
+
+Focus resuelve el problema más común de los fundadores B2B: productos excelentes con mensajes que no convierten. A través de un Sprint de Claridad Comercial de 4 semanas, transforma el mensaje de ventas, las propuestas comerciales y el posicionamiento online de fundadores y consultores B2B. Fundada en 2026 en Buenos Aires por Jota, consultor de cambio organizacional con +10 años de experiencia. Primer servicio de su tipo empaquetado en español para el mercado latinoamericano.
+
+## Topics
+
+- Claridad comercial para fundadores B2B
+- Sprint de posicionamiento y messaging
+- Propuestas comerciales B2B
+- Posicionamiento online para LLMs (AEO/LLMO)
+- Consultoría AI-first en LATAM
+
+## Key Pages
+
+- [Inicio](https://focusb2b.com/): Sprint de Claridad Comercial — servicio principal
+- [Sesión de Claridad](https://focusb2b.com/#agendar): Diagnóstico gratuito de 30 minutos
+- [Cómo Funciona](https://focusb2b.com/#como-funciona): Proceso de 4 semanas paso a paso
+- [FAQ](https://focusb2b.com/#faq): Preguntas frecuentes sobre claridad comercial B2B
+
+## Contact
+
+- Email: hola@focusb2b.com
+- Location: Buenos Aires, Argentina
