@@ -50,6 +50,74 @@ Local initiative and task management system using EcoCycle (Liberating Structure
 - Projects are tracked both here and in the EcoCycle database
 - See `.claude/skills/ecocycle.md` for full command reference
 
+## Trello Integration
+
+Tablero principal: **CCowork** (`69a47ca7a3b8b3ddffe0aaff`) — https://trello.com/b/lrZveGp5/ccowork
+
+El MCP server `trello` está configurado globalmente con las herramientas: `trello_list_boards`, `trello_get_board`, `trello_create_task`, `trello_update_task`, `trello_analyze_board`, `trello_split_task`, `trello_clarify_task`, `trello_get_tasks`.
+
+### Estructura del tablero (7 listas)
+
+| # | Lista Trello | Estado EcoCycle | Propósito |
+|---|---|---|---|
+| 1 | Menu de opciones | `menu` | Backlog: tareas identificadas pero no priorizadas |
+| 2 | Por Hacer - Priorizado | `por_hacer` | Priorizadas, listas para iniciar |
+| 3 | Recurrentes | `recurrente` | Tareas que se repiten periódicamente |
+| 4 | Bloqueado - esperando | `bloqueado` | Bloqueadas o esperando a alguien |
+| 5 | Haciendo - Limitar | `haciendo` | WIP activo (límite: 5) |
+| 6 | Hecho - Celebrar | `hecho` | Completadas, pendientes de celebrar |
+| 7 | Archivo Hecho - Celebrado | `archivo` | Archivadas tras celebración |
+
+### Limitaciones del MCP de Trello — LEER ANTES DE USAR
+
+**El MCP está diseñado para tableros en inglés (To Do / In Progress / Done).** Restricciones críticas:
+
+1. **NO usar `trello_setup_board`** — Crea listas en inglés que ensucian el tablero
+2. **NO usar `trello_create_task` con `listName` en español** — No matchea nombres personalizados y crea listas nuevas en inglés como fallback
+3. **NO usar `trello_update_task` con `status`** — Mapea a listas en inglés
+4. **NO hay soporte para etiquetas (labels)** — El MCP no expone campos de etiquetas
+5. **NO hay soporte para checklists** — Solo título, descripción, prioridad, fecha
+
+**Qué SÍ se puede hacer:**
+- `trello_get_board` / `trello_get_tasks` — Lectura segura
+- `trello_update_task` con `title`, `description`, `priority`, `dueDate` — Actualización segura
+- `trello_split_task` — Descomponer tareas (pero crea cards en lista default)
+- `trello_analyze_board` / `trello_clarify_task` — Análisis seguro
+
+**Protocolo para crear tarjetas:**
+1. Crear SIEMPRE primero en EcoCycle DB (fuente de verdad)
+2. Para Trello: usar `trello_create_task` SIN listName (cae en default)
+3. Avisar a Jota: "Creé la tarjeta X en Trello — moverla a [lista correcta] y asignar etiqueta [Y]"
+4. Incluir `Etiqueta: [nombre]` en la descripción como recordatorio
+
+### Etiquetas (labels)
+
+Identifican la iniciativa visualmente. Se gestionan manualmente en Trello.
+
+| Etiqueta | Color | Proyecto EcoCycle |
+|---|---|---|
+| AI.Change.LAB | Azul | `ai-change-lab` |
+| Círculos Impacto+ | Verde | `circulos-impacto` |
+| Argenwagyu | Naranja | `argenwagyu` |
+| Brasil Regenera | Amarillo | `brasil-regenera` |
+| AsistenteAI | Violeta | `claudeclaw` |
+| Personales | Rojo | `personal` |
+
+### Sincronización EcoCycle ↔ Trello
+- **EcoCycle DB es la fuente de verdad** para estados y tareas
+- Las **etiquetas** de Trello mapean a proyectos del EcoCycle
+- Cuando se crea/completa/mueve una tarea en EcoCycle, reflejar el cambio en Trello (dentro de las limitaciones del MCP)
+- Al inicio de sesión, verificar que ambos tableros estén sincronizados
+- Jota puede mover/editar tarjetas libremente en Trello; Claudia lee etiquetas para sincronizar
+- Si hay discrepancias de lista/estado, EcoCycle manda
+
+### Autonomía en Trello
+- **Crear tarjeta**: crear en EcoCycle + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
+- **Actualizar tarjeta**: título, descripción, prioridad, fecha — seguro
+- **No mover tarjetas de lista** — el MCP no lo soporta de forma confiable
+- **No borrar** tarjetas sin confirmación explícita de Jota
+- **NUNCA usar `trello_setup_board`**
+
 ## Key Context
 
 - **Language**: Jota works primarily in Spanish. Match his language.

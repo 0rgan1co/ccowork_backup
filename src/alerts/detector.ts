@@ -37,7 +37,7 @@ export function detectAlerts(): Alert[] {
   // Blocked stale (>3 days)
   const blockedStale = db.prepare(`
     SELECT id, title, blocked_reason, updated_at FROM tasks
-    WHERE sub_state = 'bloqueado'
+    WHERE state = 'bloqueado' AND sub_state = 'bloqueado'
       AND julianday('now') - julianday(updated_at) > 3
   `).all() as { id: number; title: string; blocked_reason: string; updated_at: string }[]
 
@@ -55,7 +55,7 @@ export function detectAlerts(): Alert[] {
   // Waiting stale (>5 days)
   const waitingStale = db.prepare(`
     SELECT id, title, blocked_reason, updated_at FROM tasks
-    WHERE sub_state = 'esperando'
+    WHERE state = 'bloqueado' AND sub_state = 'esperando'
       AND julianday('now') - julianday(updated_at) > 5
   `).all() as { id: number; title: string; blocked_reason: string; updated_at: string }[]
 

@@ -3,8 +3,8 @@ import { stateLabel, getWipCount } from '../models/task.js'
 import { getInitiative } from '../models/initiative.js'
 import { getProject } from '../models/project.js'
 
-const STATES = ['menu', 'por_hacer', 'haciendo', 'hecho'] as const
-const COL_WIDTH = 28
+const STATES = ['menu', 'por_hacer', 'recurrente', 'bloqueado', 'haciendo', 'hecho', 'archivo'] as const
+const COL_WIDTH = 22
 
 // Mapeo de project_id → código corto para el tablero
 const PROJECT_SHORT_CODES: Record<string, string> = {
@@ -12,8 +12,8 @@ const PROJECT_SHORT_CODES: Record<string, string> = {
   'circulos-impacto': 'Círculos',
   'argenwagyu': 'Wagyu',
   'brasil-regenera': 'Brasil',
-  'claudia': 'Claudia',
-  'claudeclaw': 'CClaw',
+  'claudeclaw': 'Asistente AI',
+  'personal': 'Personal',
 }
 
 // Cache de códigos cortos por initiative_id
@@ -43,8 +43,8 @@ function formatTaskLine(t: Task): string {
   const prefix = `[${code}] `
   let label = truncate(t.title, COL_WIDTH - prefix.length - 4)
   label = `${prefix}${label}`
-  if (t.sub_state === 'bloqueado') label = `[!] ${label}`
-  else if (t.sub_state === 'esperando') label = `[~] ${label}`
+  if (t.state === 'bloqueado' && t.sub_state === 'esperando') label = `[~] ${label}`
+  else if (t.state === 'bloqueado') label = `[!] ${label}`
   if (t.priority >= 2) label = `** ${label}`
   else if (t.priority === 1) label = `* ${label}`
   return label
@@ -63,9 +63,10 @@ export function renderBoard(tasks: Task[], projectName?: string): string {
 
   // Header
   const title = projectName ? `Tablero: ${projectName}` : 'Tablero General'
+  const totalWidth = COL_WIDTH * STATES.length + (STATES.length - 1) * 3
   lines.push('')
   lines.push(`  ${title}  |  WIP: ${wip}/5`)
-  lines.push('  ' + '─'.repeat(COL_WIDTH * 4 + 7))
+  lines.push('  ' + '─'.repeat(totalWidth))
 
   // Column headers
   const headers = STATES.map(s => pad(stateLabel(s), COL_WIDTH))
@@ -84,7 +85,7 @@ export function renderBoard(tasks: Task[], projectName?: string): string {
     lines.push('  ' + cols.join(' │ '))
   }
 
-  lines.push('  ' + '─'.repeat(COL_WIDTH * 4 + 7))
+  lines.push('  ' + '─'.repeat(totalWidth))
 
   // Legend
   lines.push('')

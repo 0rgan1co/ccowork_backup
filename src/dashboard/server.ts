@@ -12,16 +12,14 @@ import {
   createTask, getTask, editTask
 } from '../models/task.js'
 import { detectAlerts } from '../alerts/detector.js'
-import { runMigrations } from '../schema.js'
-
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PORT = parseInt(process.env.PORT ?? '3000')
 
 const app = express()
 app.use(express.json())
 
-// Ensure migrations run (adds new columns if needed)
-runMigrations(getDb())
+// Migrations run automatically on first getDb() call
+getDb()
 
 // --- API Routes ---
 
@@ -209,7 +207,7 @@ select { background: var(--surface2); color: var(--text); border: 1px solid var(
 .empty-phase { color: var(--text-muted); font-style: italic; font-size: 12px; padding: 8px 0; }
 
 /* Kanban */
-.kanban { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; min-height: 280px; }
+.kanban { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; min-height: 280px; overflow-x: auto; }
 .kanban-col { background: var(--surface); border-radius: 12px; border: 1px solid var(--border); padding: 14px; display: flex; flex-direction: column; gap: 8px; transition: all 0.15s; }
 .kanban-col.drop-over { border-color: var(--accent); background: rgba(124,111,247,0.05); }
 .col-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
@@ -272,14 +270,17 @@ select { background: var(--surface2); color: var(--text); border: 1px solid var(
 .init-task-item .state-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .state-dot.menu { background: var(--text-muted); }
 .state-dot.por_hacer { background: var(--accent2); }
+.state-dot.recurrente { background: var(--seed); }
+.state-dot.bloqueado { background: var(--red); }
 .state-dot.haciendo { background: var(--yellow); }
 .state-dot.hecho { background: var(--green); }
+.state-dot.archivo { background: var(--text-dim); }
 
 .save-indicator { color: var(--green); font-size: 12px; opacity: 0; transition: opacity 0.3s; }
 .save-indicator.show { opacity: 1; }
 
 @media (max-width: 768px) {
-  .kanban { grid-template-columns: 1fr 1fr; }
+  .kanban { grid-template-columns: repeat(3, 1fr); }
   .ecocycle-map { grid-template-columns: 1fr; }
   .container { padding: 16px; }
   .modal { width: 100%; border-radius: 12px; }
@@ -317,8 +318,11 @@ select { background: var(--surface2); color: var(--text); border: 1px solid var(
     <div class="kanban" id="kanbanBoard">
       <div class="kanban-col" data-state="menu"><div class="col-header"><h3>Menu</h3><span class="col-count" id="count-menu">0</span></div></div>
       <div class="kanban-col" data-state="por_hacer"><div class="col-header"><h3>Por Hacer</h3><span class="col-count" id="count-por_hacer">0</span></div></div>
+      <div class="kanban-col" data-state="recurrente"><div class="col-header"><h3>Recurrentes</h3><span class="col-count" id="count-recurrente">0</span></div></div>
+      <div class="kanban-col" data-state="bloqueado"><div class="col-header"><h3>Bloqueado</h3><span class="col-count" id="count-bloqueado">0</span></div></div>
       <div class="kanban-col" data-state="haciendo"><div class="col-header"><h3>Haciendo</h3><span class="col-count" id="count-haciendo">0</span></div></div>
       <div class="kanban-col" data-state="hecho"><div class="col-header"><h3>Hecho</h3><span class="col-count" id="count-hecho">0</span></div></div>
+      <div class="kanban-col" data-state="archivo"><div class="col-header"><h3>Archivo</h3><span class="col-count" id="count-archivo">0</span></div></div>
     </div>
   </div>
 </div>
@@ -464,8 +468,8 @@ async function loadStats() {
   wb.className = 'wip-badge' + (s.wip > s.wipLimit ? ' over' : '');
   const c = document.getElementById('statsContainer');
   c.innerHTML = '';
-  const labels = { menu:'Menu', por_hacer:'Por Hacer', haciendo:'Haciendo', hecho:'Hecho' };
-  s.byState.filter(x => x.state !== 'archivo').forEach(x => {
+  const labels = { menu:'Menu', por_hacer:'Por Hacer', recurrente:'Recurrentes', bloqueado:'Bloqueado', haciendo:'Haciendo', hecho:'Hecho', archivo:'Archivo' };
+  s.byState.forEach(x => {
     c.innerHTML += '<div class="stat-card"><div class="label">' + (labels[x.state]||x.state) + '</div><div class="value">' + x.c + '</div></div>';
   });
 }
@@ -533,7 +537,7 @@ document.querySelectorAll('.phase-box').forEach(box => {
 async function loadTasks() {
   const qs = currentProject ? '?project=' + currentProject : '';
   const tasks = await api('/api/tasks' + qs);
-  const states = ['menu','por_hacer','haciendo','hecho'];
+  const states = ['menu','por_hacer','recurrente','bloqueado','haciendo','hecho','archivo'];
   const counts = {};
 
   states.forEach(s => {
@@ -542,7 +546,7 @@ async function loadTasks() {
     counts[s] = 0;
   });
 
-  tasks.filter(t => t.state !== 'archivo').forEach(t => {
+  tasks.forEach(t => {
     counts[t.state] = (counts[t.state] || 0) + 1;
     const col = document.querySelector('.kanban-col[data-state="' + t.state + '"]');
     if (!col) return;
@@ -622,8 +626,8 @@ async function openInitModal(id) {
   const tl = document.getElementById('initTasksList');
   tl.innerHTML = '';
   if (data.tasks && data.tasks.length) {
-    data.tasks.filter(t => t.state !== 'archivo').forEach(t => {
-      const stateLabels = { menu:'Menu', por_hacer:'Por Hacer', haciendo:'Haciendo', hecho:'Hecho' };
+    data.tasks.forEach(t => {
+      const stateLabels = { menu:'Menu', por_hacer:'Por Hacer', recurrente:'Recurrentes', bloqueado:'Bloqueado', haciendo:'Haciendo', hecho:'Hecho', archivo:'Archivo' };
       tl.innerHTML += '<div class="init-task-item" onclick="closeInitModal();openTaskModal(' + t.id + ')"><span class="state-dot ' + t.state + '"></span><span style="flex:1">' + t.title + '</span><span style="font-size:11px;color:var(--text-dim)">' + (stateLabels[t.state]||t.state) + '</span></div>';
     });
   } else {
@@ -679,7 +683,7 @@ async function openTaskModal(id) {
 
   document.getElementById('taskModalTitle').textContent = t.title;
 
-  const stateLabels = { menu:'Menu', por_hacer:'Por Hacer', haciendo:'Haciendo', hecho:'Hecho', archivo:'Archivo' };
+  const stateLabels = { menu:'Menu', por_hacer:'Por Hacer', recurrente:'Recurrentes', bloqueado:'Bloqueado', haciendo:'Haciendo', hecho:'Hecho', archivo:'Archivo' };
   let meta = '<span class="tag">' + (stateLabels[t.state]||t.state) + '</span>';
   if (t.source !== 'manual') meta += '<span class="tag">Fuente: ' + t.source + '</span>';
   meta += '<span class="tag">Creada: ' + (t.created_at||'').slice(0,10) + '</span>';
@@ -689,9 +693,11 @@ async function openTaskModal(id) {
 
   // State buttons
   const validMoves = {
-    menu: ['por_hacer'],
-    por_hacer: ['haciendo', 'menu'],
-    haciendo: ['hecho', 'por_hacer'],
+    menu: ['por_hacer', 'recurrente'],
+    por_hacer: ['haciendo', 'bloqueado', 'menu', 'archivo'],
+    recurrente: ['haciendo', 'archivo'],
+    bloqueado: ['por_hacer', 'haciendo'],
+    haciendo: ['hecho', 'bloqueado', 'por_hacer'],
     hecho: ['archivo'],
     archivo: []
   };

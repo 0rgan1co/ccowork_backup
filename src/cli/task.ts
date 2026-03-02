@@ -1,6 +1,6 @@
 import {
   createTask, getTask, listTasks, moveTask,
-  setSubState, clearSubState, editTask,
+  blockTask, unblockTask, editTask,
   getCelebrateTasks, archiveAllDone, stateLabel,
   getWipCount, type Task
 } from '../models/task.js'
@@ -106,7 +106,7 @@ try {
       break
     }
     case 'block': {
-      const result = setSubState(parseInt(args[0]), 'bloqueado', args.slice(1).join(' ') || undefined)
+      const result = blockTask(parseInt(args[0]), 'bloqueado', args.slice(1).join(' ') || undefined)
       if (!result.success) { console.error(result.error); process.exit(1) }
       console.log(`\nTarea bloqueada:`)
       printTask(result.task!)
@@ -114,7 +114,7 @@ try {
       break
     }
     case 'wait': {
-      const result = setSubState(parseInt(args[0]), 'esperando', args.slice(1).join(' ') || undefined)
+      const result = blockTask(parseInt(args[0]), 'esperando', args.slice(1).join(' ') || undefined)
       if (!result.success) { console.error(result.error); process.exit(1) }
       console.log(`\nTarea en espera:`)
       printTask(result.task!)
@@ -122,7 +122,8 @@ try {
       break
     }
     case 'unblock': {
-      const result = clearSubState(parseInt(args[0]))
+      const targetState = args[1] || undefined
+      const result = unblockTask(parseInt(args[0]), targetState)
       if (!result.success) { console.error(result.error); process.exit(1) }
       console.log(`\nTarea desbloqueada:`)
       printTask(result.task!)
@@ -175,10 +176,10 @@ try {
       console.log('  add <init-id> <title> [--priority N] [--due YYYY-MM-DD] [--person "X"]')
       console.log('  list [--initiative N] [--state X] [--project X]')
       console.log('  show <id>')
-      console.log('  move <id> <estado>    (menu|por_hacer|haciendo|hecho|archivo)')
+      console.log('  move <id> <estado>    (menu|por_hacer|recurrente|bloqueado|haciendo|hecho|archivo)')
       console.log('  block <id> <razón>')
       console.log('  wait <id> <persona>')
-      console.log('  unblock <id>')
+      console.log('  unblock <id> [estado]   (por_hacer|haciendo, default: por_hacer)')
       console.log('  celebrate             Ver tareas completadas')
       console.log('  archive <id>          Archivar tarea')
       console.log('  archive --all-done    Archivar todas las completadas')

@@ -5,7 +5,7 @@ export interface Task {
   initiative_id: number
   title: string
   description: string | null
-  state: 'menu' | 'por_hacer' | 'haciendo' | 'hecho' | 'archivo'
+  state: 'menu' | 'por_hacer' | 'recurrente' | 'bloqueado' | 'haciendo' | 'hecho' | 'archivo'
   sub_state: 'bloqueado' | 'esperando' | null
   blocked_reason: string | null
   person_ref: string | null
@@ -34,9 +34,11 @@ export interface CreateTaskInput {
 const WIP_LIMIT = 5
 
 const VALID_TRANSITIONS: Record<string, string[]> = {
-  menu: ['por_hacer'],
-  por_hacer: ['haciendo', 'menu', 'archivo'],
-  haciendo: ['hecho', 'por_hacer'],
+  menu: ['por_hacer', 'recurrente'],
+  por_hacer: ['haciendo', 'bloqueado', 'menu', 'archivo'],
+  recurrente: ['haciendo', 'archivo'],
+  bloqueado: ['por_hacer', 'haciendo'],
+  haciendo: ['hecho', 'bloqueado', 'por_hacer'],
   hecho: ['archivo'],
   archivo: [],
 }
@@ -44,6 +46,8 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
 const STATE_LABELS: Record<string, string> = {
   menu: 'Menu',
   por_hacer: 'Por Hacer',
+  recurrente: 'Recurrentes',
+  bloqueado: 'Bloqueado',
   haciendo: 'Haciendo',
   hecho: 'Hecho',
   archivo: 'Archivo',
@@ -133,10 +137,14 @@ export function moveTask(id: number, newState: string): { success: boolean; erro
 
   const updates: string[] = [
     "state = ?",
-    "sub_state = NULL",
-    "blocked_reason = NULL",
     "updated_at = datetime('now')",
   ]
+
+  // Only clear sub_state when NOT moving to bloqueado
+  if (newState !== 'bloqueado') {
+    updates.push("sub_state = NULL")
+    updates.push("blocked_reason = NULL")
+  }
 
   if (newState === 'haciendo') updates.push("started_at = datetime('now')")
   if (newState === 'hecho') updates.push("completed_at = datetime('now')")
@@ -149,9 +157,9 @@ export function moveTask(id: number, newState: string): { success: boolean; erro
   return { success: true, task: getTask(id) }
 }
 
-export function setSubState(
+export function blockTask(
   id: number,
-  subState: 'bloqueado' | 'esperando' | null,
+  subState: 'bloqueado' | 'esperando',
   reason?: string
 ): { success: boolean; error?: string; task?: Task } {
   const task = getTask(id)
@@ -161,18 +169,51 @@ export function setSubState(
     return { success: false, error: `Solo se puede bloquear/esperar tareas en Por Hacer o Haciendo` }
   }
 
+  // Move to bloqueado state and set sub_state for detail
   getDb().prepare(
-    "UPDATE tasks SET sub_state = ?, blocked_reason = ?, updated_at = datetime('now') WHERE id = ?"
+    "UPDATE tasks SET state = 'bloqueado', sub_state = ?, blocked_reason = ?, updated_at = datetime('now') WHERE id = ?"
   ).run(subState, reason ?? null, id)
 
-  const action = subState ? `sub_state_${subState}` : 'sub_state_cleared'
-  logActivity('task', id, action, task.sub_state, subState)
+  logActivity('task', id, 'state_change', task.state, 'bloqueado')
+  logActivity('task', id, `sub_state_${subState}`, task.sub_state, subState)
 
   return { success: true, task: getTask(id) }
 }
 
+export function unblockTask(id: number, targetState?: string): { success: boolean; error?: string; task?: Task } {
+  const task = getTask(id)
+  if (!task) return { success: false, error: 'Tarea no encontrada' }
+
+  if (task.state !== 'bloqueado') {
+    return { success: false, error: 'La tarea no está bloqueada' }
+  }
+
+  const newState = targetState ?? 'por_hacer'
+  if (newState !== 'por_hacer' && newState !== 'haciendo') {
+    return { success: false, error: 'Solo se puede desbloquear a Por Hacer o Haciendo' }
+  }
+
+  getDb().prepare(
+    "UPDATE tasks SET state = ?, sub_state = NULL, blocked_reason = NULL, updated_at = datetime('now') WHERE id = ?"
+  ).run(newState, id)
+
+  logActivity('task', id, 'state_change', 'bloqueado', newState)
+
+  return { success: true, task: getTask(id) }
+}
+
+// Legacy compat — kept for API endpoints
+export function setSubState(
+  id: number,
+  subState: 'bloqueado' | 'esperando' | null,
+  reason?: string
+): { success: boolean; error?: string; task?: Task } {
+  if (subState) return blockTask(id, subState, reason)
+  return unblockTask(id)
+}
+
 export function clearSubState(id: number): { success: boolean; error?: string; task?: Task } {
-  return setSubState(id, null)
+  return unblockTask(id)
 }
 
 export function editTask(id: number, updates: {
