@@ -117,7 +117,9 @@ Identifican la iniciativa visualmente. Se gestionan manualmente en Trello.
 
 ### Ecocycle 360 — Estructura
 
-Mapa visual de iniciativas por fase del ciclo EcoCycle.
+Mapa visual de iniciativas/proyectos por fase del ciclo EcoCycle.
+
+**Metáfora:** Las iniciativas son organismos vivos que nacen como semillas y crecen hasta dar frutos. Las **tareas** del Backlog son el agua y el sol que las nutren — cada tarea completada alimenta el crecimiento de su iniciativa.
 
 | Lista Trello | Fase DB | Significado |
 |---|---|---|
@@ -126,7 +128,11 @@ Mapa visual de iniciativas por fase del ciclo EcoCycle.
 | Ecocycle - Crecimiento | `crecimiento` | Activas y produciendo resultados |
 | EcoCycle - Compost | `compost` | Cerrando, extrayendo aprendizajes |
 
-Cada tarjeta = 1 iniciativa. Las iniciativas agrupan tareas del Backlog.
+**Reglas:**
+- Cada tarjeta = 1 iniciativa/proyecto (NO tareas individuales)
+- Las tarjetas acumulan historial de progreso en su descripción
+- Las tareas concretas viven en el Backlog de acciones, vinculadas por etiqueta
+- Relación: Ecocycle 360 (qué estoy cultivando) ↔ Backlog (qué acciones riego hoy)
 
 ### Autonomía en Trello
 - **Crear tarjeta**: crear en DB local + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
