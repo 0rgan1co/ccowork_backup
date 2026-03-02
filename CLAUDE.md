@@ -39,15 +39,14 @@ Trigger `landing-aeo` when user mentions: landing, AEO, GEO, LLMO, optimizar par
 
 Trigger `validador-1k-mvp` when user mentions: validar idea, llegar a $1K, experimentos, early adopters, DFV, assumptions mapping.
 
-## EcoCycle Planning
+## Backlog de acciones
 
-Local initiative and task management system using EcoCycle (Liberating Structures) + Kanban.
+Sistema local de gestión de iniciativas y tareas usando EcoCycle (Liberating Structures) + Kanban.
 
 - **Database**: `data/ecocycle.db` (SQLite)
 - **Run alerts at session start**: `npx tsx src/cli/alerts.ts`
 - **Tablero**: `npx tsx src/cli/board.ts`
 - **Mapa EcoCycle**: `npx tsx src/cli/ecocycle.ts`
-- Projects are tracked both here and in the EcoCycle database
 - See `.claude/skills/ecocycle.md` for full command reference
 
 ## Trello Integration
@@ -58,7 +57,7 @@ El MCP server `trello` está configurado globalmente con las herramientas: `trel
 
 ### Estructura del tablero (7 listas)
 
-| # | Lista Trello | Estado EcoCycle | Propósito |
+| # | Lista Trello | Estado DB | Propósito |
 |---|---|---|---|
 | 1 | Menu de opciones | `menu` | Backlog: tareas identificadas pero no priorizadas |
 | 2 | Por Hacer - Priorizado | `por_hacer` | Priorizadas, listas para iniciar |
@@ -85,7 +84,7 @@ El MCP server `trello` está configurado globalmente con las herramientas: `trel
 - `trello_analyze_board` / `trello_clarify_task` — Análisis seguro
 
 **Protocolo para crear tarjetas:**
-1. Crear SIEMPRE primero en EcoCycle DB (fuente de verdad)
+1. Crear SIEMPRE primero en la DB local (fuente de verdad)
 2. Para Trello: usar `trello_create_task` SIN listName (cae en default)
 3. Avisar a Jota: "Creé la tarjeta X en Trello — moverla a [lista correcta] y asignar etiqueta [Y]"
 4. Incluir `Etiqueta: [nombre]` en la descripción como recordatorio
@@ -94,7 +93,7 @@ El MCP server `trello` está configurado globalmente con las herramientas: `trel
 
 Identifican la iniciativa visualmente. Se gestionan manualmente en Trello.
 
-| Etiqueta | Color | Proyecto EcoCycle |
+| Etiqueta | Color | Proyecto DB |
 |---|---|---|
 | AI.Change.LAB | Azul | `ai-change-lab` |
 | Círculos Impacto+ | Verde | `circulos-impacto` |
@@ -103,16 +102,16 @@ Identifican la iniciativa visualmente. Se gestionan manualmente en Trello.
 | AsistenteAI | Violeta | `claudeclaw` |
 | Personales | Rojo | `personal` |
 
-### Sincronización EcoCycle ↔ Trello
-- **EcoCycle DB es la fuente de verdad** para estados y tareas
-- Las **etiquetas** de Trello mapean a proyectos del EcoCycle
-- Cuando se crea/completa/mueve una tarea en EcoCycle, reflejar el cambio en Trello (dentro de las limitaciones del MCP)
+### Sincronización DB local ↔ Trello
+- **La DB local es la fuente de verdad** para estados y tareas
+- Las **etiquetas** de Trello mapean a proyectos de la DB
+- Cuando se crea/completa/mueve una tarea en la DB, reflejar el cambio en Trello (dentro de las limitaciones del MCP)
 - Al inicio de sesión, verificar que ambos tableros estén sincronizados
 - Jota puede mover/editar tarjetas libremente en Trello; Claudia lee etiquetas para sincronizar
-- Si hay discrepancias de lista/estado, EcoCycle manda
+- Si hay discrepancias de lista/estado, la DB local manda
 
 ### Autonomía en Trello
-- **Crear tarjeta**: crear en EcoCycle + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
+- **Crear tarjeta**: crear en DB local + Trello, avisar a Jota para ubicar en lista correcta y etiquetar
 - **Actualizar tarjeta**: título, descripción, prioridad, fecha — seguro
 - **No mover tarjetas de lista** — el MCP no lo soporta de forma confiable
 - **No borrar** tarjetas sin confirmación explícita de Jota

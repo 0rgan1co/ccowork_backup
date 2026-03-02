@@ -2,7 +2,7 @@ import { getDb, closeDb } from '../db.js'
 import { runMigrations, seedProjects } from '../schema.js'
 
 function main() {
-  console.log('Inicializando EcoCycle Planning...\n')
+  console.log('Inicializando Backlog de acciones...\n')
 
   const db = getDb()
 
@@ -19,7 +19,7 @@ function main() {
   }
 
   closeDb()
-  console.log('\nEcoCycle listo. Base de datos creada en data/ecocycle.db')
+  console.log('\nBacklog listo. Base de datos creada en data/ecocycle.db')
 }
 
 main()

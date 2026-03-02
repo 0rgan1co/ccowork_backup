@@ -62,7 +62,7 @@ export function renderBoard(tasks: Task[], projectName?: string): string {
   }
 
   // Header
-  const title = projectName ? `Tablero: ${projectName}` : 'Tablero General'
+  const title = projectName ? `Tablero: ${projectName}` : 'Backlog de acciones'
   const totalWidth = COL_WIDTH * STATES.length + (STATES.length - 1) * 3
   lines.push('')
   lines.push(`  ${title}  |  WIP: ${wip}/5`)

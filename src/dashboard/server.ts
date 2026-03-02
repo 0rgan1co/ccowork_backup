@@ -130,7 +130,7 @@ app.get('/api/stats', (_req, res) => {
 app.get('/', (_req, res) => { res.type('html').send(dashboardHTML()) })
 
 const server = app.listen(PORT, () => {
-  console.log(`\n  EcoCycle Dashboard corriendo en http://localhost:${PORT}\n`)
+  console.log(`\n  Backlog de acciones corriendo en http://localhost:${PORT}\n`)
   import('child_process').then(({ exec }) => {
     const cmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open'
     exec(`${cmd} http://localhost:${PORT}`)
@@ -148,7 +148,7 @@ const HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EcoCycle Dashboard</title>
+<title>Backlog de acciones</title>
 <style>
 :root {
   --bg: #0f1117; --surface: #1a1d27; --surface2: #242836; --surface3: #2c3044;
@@ -291,7 +291,7 @@ select { background: var(--surface2); color: var(--text); border: 1px solid var(
 <body>
 
 <div class="header">
-  <h1><span>EcoCycle</span> Dashboard</h1>
+  <h1><span>Backlog</span> de acciones</h1>
   <div class="header-right">
     <select id="projectFilter"><option value="">Todos los proyectos</option></select>
     <div class="wip-badge" id="wipBadge">WIP: -/5</div>

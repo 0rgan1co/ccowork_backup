@@ -6,7 +6,7 @@ try {
   const alerts = detectAlerts()
   const traps = detectPotentialTraps()
 
-  console.log('\n  EcoCycle Alertas')
+  console.log('\n  Backlog — Alertas')
   console.log('  ' + '─'.repeat(50))
 
   if (alerts.length === 0 && traps.length === 0) {
